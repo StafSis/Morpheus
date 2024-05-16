@@ -1,4 +1,4 @@
-package connection
+package repositories_http
 
 import (
 	"net/http"
