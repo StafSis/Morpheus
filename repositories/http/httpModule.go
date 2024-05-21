@@ -8,6 +8,9 @@ import (
 )
 
 func GetFromURL(url string, headers []entities.RequestHeader) (*http.Response, error) {
+	http.DefaultClient.CheckRedirect = func(req *http.Request, via []*http.Request) error {
+		return http.ErrUseLastResponse
+	}
 	req, err := http.NewRequest("GET", url, nil)
 	if err != nil {
 		return nil, err
