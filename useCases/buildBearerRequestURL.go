@@ -15,8 +15,9 @@ func reqSystemPage(systemUrl string) string {
 	if !strings.HasPrefix(systemUrl, "http://") && !strings.HasPrefix(systemUrl, "https://") {
 		systemUrl = "https://" + systemUrl
 	}
+
 	res, err := http.GetFromUrlWithRetry(systemUrl, nil, 3)
-	if err != nil {
+	if err != nil || res == nil {
 		return ""
 	}
 

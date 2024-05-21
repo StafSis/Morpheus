@@ -12,6 +12,7 @@ func GetFromURL(url string, headers []entities.RequestHeader) (*http.Response, e
 		return http.ErrUseLastResponse
 	}
 	req, err := http.NewRequest("GET", url, nil)
+
 	if err != nil {
 		return nil, err
 	}
@@ -20,7 +21,12 @@ func GetFromURL(url string, headers []entities.RequestHeader) (*http.Response, e
 		req.Header.Add(header.Key, header.Value)
 	}
 
-	return http.DefaultClient.Do(req)
+	response, err := http.DefaultClient.Do(req)
+	if err != nil || response == nil || response.StatusCode != http.StatusOK {
+		return nil, err
+	}
+
+	return response, nil
 }
 
 func GetFromUrlWithRetry(url string, headers []entities.RequestHeader, retry int) (*http.Response, error) {
@@ -37,8 +43,9 @@ func GetFromUrlWithRetry(url string, headers []entities.RequestHeader, retry int
 	for {
 		retry--
 		res, err := GetFromURL(url, headers)
-		if err == nil || retry <= 0 || slices.Contains(INVALID_RETRY_STATUS, res.StatusCode) {
+		if res == nil || err == nil || retry <= 0 || slices.Contains(INVALID_RETRY_STATUS, res.StatusCode) {
 			return res, err
 		}
 	}
+
 }
