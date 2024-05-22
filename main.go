@@ -1,9 +1,8 @@
 package main
 
-import (
-	"staf.com.br/morpheus/controllers"
-)
+import "staf.com.br/morpheus/controllers"
 
 func main() {
 	controllers.StartWebAPI("")
+	// cli.Home()
 }
