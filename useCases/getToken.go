@@ -1,7 +1,6 @@
 package usecases
 
 import (
-	"fmt"
 	"log"
 	"strings"
 
@@ -25,12 +24,12 @@ Recebe uma URL e retorna o token de acesso e o tempo de vida do token.
 */
 func getTokenFromReqURL(url string) (string, string) {
 	middleRequest, error := repositories_http.GetFromURL(url, nil)
-	if error != nil || middleRequest == nil {
-		if error == nil {
-			log.Printf("Erro desconhecido em requisicao para URL: %s\n", url)
-			return "", ""
-		}
+	if error != nil {
 		log.Printf("Error: %s\n", error)
+		return "", ""
+	}
+	if middleRequest == nil || middleRequest.Header["Location"] == nil {
+		log.Printf("Erro desconhecido em requisicao para URL: %s\n", url)
 		return "", ""
 	}
 
@@ -38,7 +37,11 @@ func getTokenFromReqURL(url string) (string, string) {
 
 	finalRequest, error := repositories_http.GetFromURL(getTokenURL, nil)
 	if error != nil {
-		fmt.Printf("Error: %s\n", error)
+		log.Printf("Error: %s\n", error)
+		return "", ""
+	}
+	if finalRequest == nil || finalRequest.Header["Location"] == nil {
+		log.Printf("Erro desconhecido em requisicao para URL: %s\n", url)
 		return "", ""
 	}
 	finalUrl := (finalRequest.Header["Location"][0])
