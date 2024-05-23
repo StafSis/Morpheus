@@ -13,7 +13,7 @@ import (
 	usecases "staf.com.br/morpheus/useCases"
 )
 
-func handleCli() {
+func runCliOption() {
 	token, url := gettoken.GetToken()
 	newToken, timeToDie := usecases.GetNewToken(token, url)
 	if newToken == "" || timeToDie == "" {
@@ -25,7 +25,7 @@ func handleCli() {
 	fmt.Scanln()
 }
 
-func handleApi(port string) {
+func runApiOption(port string) {
 	if port == "" {
 		fmt.Print("Digite a porta para iniciar o servidor: (default = 9876)\n>")
 		fmt.Scanln(&port)
@@ -33,7 +33,7 @@ func handleApi(port string) {
 	controllers.StartWebAPI(port)
 }
 
-func handeAppArgs(args []string) {
+func handleAppArgs() {
 	var mode string
 
 	app := &clif.App{
@@ -47,7 +47,7 @@ func handeAppArgs(args []string) {
 		},
 		Action: func(cCtx *clif.Context) error {
 			if mode == "cli" {
-				handleCli()
+				runCliOption()
 			} else if mode == "api" {
 				port := ""
 				if cCtx.NArg() > 0 {
@@ -57,7 +57,7 @@ func handeAppArgs(args []string) {
 						port = portArg
 					}
 				}
-				handleApi(port)
+				runApiOption(port)
 			} else {
 				handleDefaultLoop()
 			}
@@ -76,9 +76,9 @@ func handleDefaultLoop() {
 		choice := cli.Home()
 		switch choice {
 		case "CLI":
-			handleCli()
+			runCliOption()
 		case "API Web":
-			handleApi("")
+			runApiOption("")
 		default:
 			os.Exit(0)
 		}
@@ -88,7 +88,7 @@ func handleDefaultLoop() {
 func main() {
 	processArgs := os.Args
 	if len(processArgs) > 1 {
-		handeAppArgs(processArgs)
+		handleAppArgs()
 	} else {
 		handleDefaultLoop()
 	}
