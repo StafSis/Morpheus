@@ -185,10 +185,20 @@ func (m model) View() string {
 	return b.String()
 }
 
-func GetToken() {
-	_, err := tea.NewProgram(initialModel()).Run()
+func GetToken() (string, string) {
+	m, err := tea.NewProgram(initialModel()).Run()
 	if err != nil {
 		fmt.Printf("could not start program: %s\n", err)
 		os.Exit(1)
 	}
+
+	model := m.(model)
+	if model.err != nil {
+		fmt.Printf("error: %s\n", model.err)
+		return "", ""
+	}
+	token := model.inputs[0].Value()
+	url := model.inputs[1].Value()
+
+	return token, url
 }

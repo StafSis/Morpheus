@@ -100,14 +100,14 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 func Home() string {
 	items := []list.Item{
-		item("Buscar token de acesso por TUI"),
-		item("Iniciar API de servico, para busca de token de acesso"),
+		item("CLI"),
+		item("API Web"),
 	}
 
 	const defaultWidth = 20
 
 	l := list.New(items, itemDelegate{}, defaultWidth, LIST_HEIGHT)
-	l.Title = "Selecione como deseja utilizar o servico:"
+	l.Title = "Iniciar servico de renovacao de Token por"
 	l.SetShowStatusBar(false)
 	l.SetFilteringEnabled(false)
 	l.Styles.Title = titleStyle
@@ -115,11 +115,11 @@ func Home() string {
 	l.Styles.HelpStyle = helpStyle
 
 	m := model{list: l}
-
-	if _, err := tea.NewProgram(m).Run(); err != nil {
+	loadedModel, err := tea.NewProgram(m).Run()
+	if err != nil {
 		fmt.Println("Erro ao executar o programa", err)
 		os.Exit(1)
 	}
 
-	return m.choice
+	return fmt.Sprint(loadedModel.(model).choice)
 }

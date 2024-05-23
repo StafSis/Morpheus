@@ -1,8 +1,12 @@
 package main
 
-import "staf.com.br/morpheus/controllers"
+import (
+	"fmt"
+
+	"staf.com.br/morpheus/cli"
+)
 
 func main() {
-	controllers.StartWebAPI("")
-	// cli.Home()
+	choice := cli.Home()
+	fmt.Print(choice)
 }
