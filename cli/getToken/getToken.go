@@ -95,7 +95,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch msg := msg.(type) {
 	case tea.KeyMsg:
 		switch msg.String() {
-		case "esc", "ctrl+x":
+		case "esc", "ctrl+c", "q":
 			return m, tea.Quit
 		case "ctrl+r":
 			m.cursorMode++
@@ -181,9 +181,9 @@ func (m model) View() string {
 		b.WriteString(errorStyle.Render(m.err.Error()))
 	}
 
-	b.WriteString(helpStyle.Render("cursor mode is "))
+	b.WriteString(helpStyle.Render("cursor em modo"))
 	b.WriteString(cursorModeHelpStyle.Render(m.cursorMode.String()))
-	b.WriteString(helpStyle.Render(" (ctrl+r to change style)"))
+	b.WriteString(helpStyle.Render(" (ctrl+r para alterar)"))
 
 	return b.String()
 }
