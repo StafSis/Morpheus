@@ -22,7 +22,8 @@ func GetFromURL(url string, headers []entities.RequestHeader) (*http.Response, e
 	}
 
 	response, err := http.DefaultClient.Do(req)
-	if err != nil || response == nil || response.StatusCode != http.StatusOK {
+
+	if err != nil || response == nil || response.StatusCode > 399 {
 		return nil, err
 	}
 
