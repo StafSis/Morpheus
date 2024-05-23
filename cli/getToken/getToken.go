@@ -53,8 +53,6 @@ func initialModel() model {
 	for i := range m.inputs {
 		t = textinput.New()
 		t.Cursor.Style = cursorStyle
-		t.CharLimit = 32
-
 		switch i {
 		case 0:
 			t.Placeholder = "Token anterior"
@@ -62,7 +60,6 @@ func initialModel() model {
 			t.PromptStyle = focusedStyle
 		case 1:
 			t.Placeholder = "URL do Sistema"
-			t.CharLimit = 64
 		}
 
 		m.inputs[i] = t
