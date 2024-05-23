@@ -114,11 +114,14 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			if s == "enter" && m.focusIndex == len(m.inputs) {
 				return m, tea.Quit
 			}
-
-			if errVal := validateNotEmpty(m.inputs[m.focusIndex].Value()); errVal != nil {
-				m.err = errVal
-				return m, nil
+			if m.focusIndex < len(m.inputs) {
+				errVal := validateNotEmpty(m.inputs[m.focusIndex].Value())
+				if errVal != nil {
+					m.err = errVal
+					return m, nil
+				}
 			}
+
 			m.err = nil
 
 			if s == "up" || s == "shift+tab" {
@@ -186,9 +189,9 @@ func (m model) View() string {
 }
 
 func GetToken() (string, string) {
-	m, err := tea.NewProgram(initialModel()).Run()
+	m, err := tea.NewProgram(initialModel(), tea.WithAltScreen()).Run()
 	if err != nil {
-		fmt.Printf("could not start program: %s\n", err)
+		fmt.Printf("Erro ao executar programa: %s\n", err)
 		os.Exit(1)
 	}
 
@@ -197,8 +200,14 @@ func GetToken() (string, string) {
 		fmt.Printf("error: %s\n", model.err)
 		return "", ""
 	}
+
 	token := model.inputs[0].Value()
 	url := model.inputs[1].Value()
+
+	token = strings.TrimPrefix(token, "Bearer ")
+	token = strings.TrimSpace(token)
+
+	url = strings.TrimSpace(url)
 
 	return token, url
 }

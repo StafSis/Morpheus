@@ -61,9 +61,6 @@ type model struct {
 
 // View implements tea.Model.
 func (m model) View() string {
-	if m.choice != "" {
-		return quitTextStyle.Render(fmt.Sprint(m.choice))
-	}
 	if m.quitting {
 		return quitTextStyle.Render("Servico encerrado. Ate mais!!")
 	}
@@ -81,7 +78,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m, nil
 	case tea.KeyMsg:
 		switch keypress := msg.String(); keypress {
-		case "esc", "ctrl+x":
+		case "esc", "ctrl+c":
 			m.quitting = true
 			return m, tea.Quit
 		case "enter":
@@ -115,7 +112,7 @@ func Home() string {
 	l.Styles.HelpStyle = helpStyle
 
 	m := model{list: l}
-	loadedModel, err := tea.NewProgram(m).Run()
+	loadedModel, err := tea.NewProgram(m, tea.WithAltScreen()).Run()
 	if err != nil {
 		fmt.Println("Erro ao executar o programa", err)
 		os.Exit(1)

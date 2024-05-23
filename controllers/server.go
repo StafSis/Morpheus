@@ -52,7 +52,7 @@ func StartWebAPI(portNumber string) {
 		}
 	}
 
-	log.Println("Iniciando web API...")
+	log.Println("Iniciando web API na porta", portNumber[1:])
 
 	http.HandleFunc("/", Default)
 
