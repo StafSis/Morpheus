@@ -9,6 +9,7 @@ import (
 	"github.com/charmbracelet/bubbles/textinput"
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
+	usecases "staf.com.br/morpheus/useCases"
 )
 
 var (
@@ -201,10 +202,8 @@ func GetToken() (string, string) {
 	token := model.inputs[0].Value()
 	url := model.inputs[1].Value()
 
-	token = strings.TrimPrefix(token, "Bearer ")
-	token = strings.TrimSpace(token)
-
-	url = strings.TrimSpace(url)
+	token = usecases.TreatToken(token)
+	url = usecases.TreatUrl(url)
 
 	return token, url
 }

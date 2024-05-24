@@ -30,6 +30,9 @@ func Default(w http.ResponseWriter, r *http.Request) {
 		fmt.Fprintf(w, "{\"erros\":[\"%s\"]}", errosContent)
 		return
 	}
+
+	token = usecases.TreatToken(token)
+	url = usecases.TreatUrl(url)
 	newToken, timeToDie := usecases.GetNewToken(token, url)
 
 	if newToken == "" || timeToDie == "" {
