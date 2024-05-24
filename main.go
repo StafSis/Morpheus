@@ -38,13 +38,15 @@ func handleAppArgs() {
 
 	app := &clif.App{
 		Name:      "Morpheus",
-		Copyright: "Staf Sistemas @2024",
+		Copyright: "Staf Sistemas ©2024",
 		HelpName:  "morpheus",
+		Usage:     "Ferramenta de auto-renovacao de tokens",
+		UsageText: "morpheus [global options - modo de execucao]",
 		Flags: []clif.Flag{
 			&clif.StringFlag{
 				Name:        "mode",
 				Value:       "",
-				Usage:       "Modo de execução (api ou cli)",
+				Usage:       "modo de execução [api | cli]",
 				Aliases:     []string{"m"},
 				Destination: &mode,
 			},
