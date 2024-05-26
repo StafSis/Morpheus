@@ -1,0 +1,9 @@
+<component name="ArtifactManager">
+  <artifact type="jar" name="javaLib:jar">
+    <output-path>$PROJECT_DIR$/out/artifacts/javaLib_jar</output-path>
+    <root id="archive" name="javaLib.jar">
+      <element id="module-output" name="javaLib" />
+      <element id="extracted-dir" path="$PROJECT_DIR$/jna-jpms-5.14.0.jar" path-in-jar="/" />
+    </root>
+  </artifact>
+</component>
