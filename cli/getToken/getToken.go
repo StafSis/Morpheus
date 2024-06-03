@@ -40,7 +40,7 @@ type model struct {
 
 func validateNotEmpty(s string) error {
 	if len(s) == 0 {
-		return fmt.Errorf("campo obrigatório")
+		return fmt.Errorf("campo obrigatorio")
 	}
 	return nil
 }
@@ -177,9 +177,10 @@ func (m model) View() string {
 
 	if m.err != nil {
 		b.WriteString(errorStyle.Render(m.err.Error()))
+		b.WriteString("\n")
 	}
 
-	b.WriteString(helpStyle.Render("cursor em modo"))
+	b.WriteString(helpStyle.Render("cursor em modo "))
 	b.WriteString(cursorModeHelpStyle.Render(m.cursorMode.String()))
 	b.WriteString(helpStyle.Render(" (ctrl+r para alterar)"))
 
