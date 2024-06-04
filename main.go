@@ -98,5 +98,4 @@ func main() {
 	} else {
 		handleDefaultLoop()
 	}
-
 }
