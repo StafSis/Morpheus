@@ -5,7 +5,6 @@ import (
 	"io"
 	"strings"
 	"regexp"
-	"encoding/json"
 	"log"
 
 	http "staf.com.br/morpheus/repositories/http"
@@ -19,15 +18,16 @@ func safeGet[K comparable, V any](anyMap map[K]V, key K, defaultValue V) V {
 	return defaultValue
 }
 
-func reqSystemPage(systemUrl string) string {
-	if systemUrl == "" {
+func reqSystemPage(systemURL string) string {
+	if systemURL == "" {
 		return ""
 	}
-	if !strings.HasPrefix(systemUrl, "http://") && !strings.HasPrefix(systemUrl, "https://") {
-		systemUrl = "https://" + systemUrl
+
+	if !strings.HasPrefix(systemURL, "http://") && !strings.HasPrefix(systemURL, "https://") {
+		systemURL = "https://" + systemURL
 	}
 
-	res, err := http.GetFromUrlWithRetry(systemUrl, nil, 3)
+	res, err := http.GetFromUrlWithRetry(systemURL, nil, 3)
 	if err != nil || res == nil {
 		return ""
 	}
@@ -74,17 +74,23 @@ func reqSystemPage(systemUrl string) string {
 // 	return res
 // }
 
+// * Removes all empty space, used for easier parsing of strings
+func removeWhiteSpaces(input string) string {
+	re := regexp.MustCompile(`\s`)
+	return re.ReplaceAllString(input, "")
+}
+
 // * Receives a javascript object as string an turns it into a map
 func turnObjectIntoMap(jsObject string) (map[string]string, error) {
-	objectAsJson := strings.ReplaceAll(jsObject, `'`, `"`)
-	
-	re := regexp.MustCompile(`(?m)^\s*(\w+)\s*:`)
-	objectAsJson = re.ReplaceAllString(objectAsJson, `"$1":`)
+	jsObject = removeWhiteSpaces(jsObject)
 
-	var result map[string]string
-	err := json.Unmarshal([]byte(objectAsJson), &result)
-	if err != nil {
-		return make(map[string]string), err
+	re := regexp.MustCompile(`(\w+):'([^']*)'`) // matches key value pairs
+	matches := re.FindAllStringSubmatch(jsObject, -1)
+
+	result := make(map[string]string, len(matches))
+	for _, match := range matches {
+		key, value := match[1], match[2]
+		result[key] = value
 	}
 	return result, nil
 }
@@ -92,31 +98,32 @@ func turnObjectIntoMap(jsObject string) (map[string]string, error) {
 // * Creates a regex that searches for a specific var name.
 // Should fix issue where first instance of {} in HTML is not the js map containing authentication data
 func getObjectFromScript(script string, varName string) (string, error) {
-	// regex below is supposed to math any "var varName = {}" and capture map content
-	var pattern string = fmt.Sprintf(`var %s\s*=\s*(\{[^}]*\})`, varName)
+	// regex below is supposed to match any "var <varName> = {}" and capture map content
+	var pattern string = fmt.Sprintf(`var %s\s*=\s*(\{[^}]*\});`, varName)
 	re := regexp.MustCompile(pattern)
 
 	matches := re.FindStringSubmatch(script)
-	if len(matches) < 1 {
+	if matches == nil {
 		return "", fmt.Errorf("no object found in script")
 	}
 	return matches[1], nil
 }
 
-func BuildBearerRequestURL(systemUrl string, previousToken string) string {
+// * BuildBearerRequestURL Builds request URL used in get request for new Bearer Token
+func BuildBearerRequestURL(systemURL string, previousToken string) string {
 	const DEFAULT_URL_FORMAT = "https://plataforma-oauth.betha.cloud/auth/oauth2/authorize?response_type=token&client_id=%s&redirect_uri=%s&scope=%s&bth_ignore_origin=true&previous_access_token=%s"
 
-	if previousToken == "" || systemUrl == "" {
+	if previousToken == "" || systemURL == "" {
 		return ""
 	}
 
-	cloudHtml := reqSystemPage(systemUrl)
-	if cloudHtml == "" {
+	cloudHTML := reqSystemPage(systemURL)
+	if cloudHTML == "" {
 		log.Println("Error getting HTML file from Betha Cloud")
 		return ""
 	}
 
-	authenticationObject, err := getObjectFromScript(cloudHtml, "authentication")
+	authenticationObject, err := getObjectFromScript(cloudHTML, "authentication")
 	if err != nil {
 		log.Printf("Authentication object not found: %v", err)
 		return ""
@@ -131,7 +138,7 @@ func BuildBearerRequestURL(systemUrl string, previousToken string) string {
 	var (
 		clientId    = safeGet(authenticationMap, "clientId", "")
 		scopes      = safeGet(authenticationMap, "scopes", "")
-		redirectURI = safeGet(authenticationMap, "redirectURI", fmt.Sprintf("https://%s/auth-callback.html", systemUrl))
+		redirectURI = safeGet(authenticationMap, "redirectURI", fmt.Sprintf("https://%s/auth-callback.html", systemURL))
 	)
 
 	if clientId == "" || scopes == "" {
