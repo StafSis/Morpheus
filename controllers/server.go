@@ -4,10 +4,15 @@ import (
 	"fmt"
 	"log"
 	"net/http"
+	"os"
 	"strings"
 
 	usecases "staf.com.br/morpheus/useCases"
 )
+
+func shutdown() {
+	os.Exit(0)
+}
 
 func Default(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
@@ -46,6 +51,12 @@ func Default(w http.ResponseWriter, r *http.Request) {
 	fmt.Fprintf(w, "}")
 }
 
+func TurnOffServer(w http.ResponseWriter, r *http.Request) {
+	fmt.Fprintf(w, "{\"message\": \"Servidor desligado\"}")
+	log.Println("Desligando servidor")
+	shutdown()
+}
+
 func StartWebAPI(portNumber string) {
 	if portNumber == "" {
 		portNumber = ":9876"
@@ -58,10 +69,12 @@ func StartWebAPI(portNumber string) {
 	log.Println("Iniciando web API na porta", portNumber[1:])
 
 	http.HandleFunc("/", Default)
+	http.HandleFunc("/shutdown", TurnOffServer)
 
 	err := http.ListenAndServe(portNumber, nil)
 	if err != nil {
 		log.Fatal("Erro ao iniciar web API: ", err)
 	}
 	log.Println("Web API iniciada na porta", portNumber)
+
 }
