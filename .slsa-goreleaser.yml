@@ -10,7 +10,6 @@ env:
 flags:
   - -trimpath
   - -tags=netgo
-  - -ldflags "-s -w"
 
 # The OS to compile for. `GOOS` env variable will be set to this value.
 goos: windows
@@ -27,3 +26,7 @@ goarch: amd64
 # {{ .Os }} will be replaced by goos field in the config file.
 # {{ .Arch }} will be replaced by goarch field in the config file.
 binary: binary-{{ .Os }}-{{ .Arch }}
+
+ldflags:
+  - "-s"
+  - "-w"
