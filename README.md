@@ -6,10 +6,10 @@ Por **auto-renováveis** deve-se entender como um Token que, após expirado, ser
 
 Conjunto de módulos desenvolvidos:
 
-- [ ] Conector com serviços Betha
-- [ ] Interface de acesso a dados obtidos da Betha (Models/DTO/Adapters)
-- [ ] TUI de interação e gerenciamento de serviços
-- [ ] Camadas de distribuição de Token (seja por APIs de rede, ou processo - como IPC)
+- [x] Conector com serviços Betha
+- [x] Interface de acesso a dados obtidos da Betha (Models/DTO/Adapters)
+- [x] TUI de interação e gerenciamento de serviços
+- [x] Camadas de distribuição de Token (seja por APIs de rede, ou processo - como IPC)
 - [ ] SDKs, libs ou linkers para:
     - [ ] Java
     - [ ] Python
