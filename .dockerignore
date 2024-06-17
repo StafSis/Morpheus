@@ -1,0 +1,8 @@
+*.exe
+.gitignore
+.slsa-goreleaser.yml
+docs
+.vscode
+.github
+*.md
+*.log
