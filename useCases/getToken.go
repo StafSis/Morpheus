@@ -52,6 +52,9 @@ func getTokenFromReqURL(url string) (string, string) {
 }
 
 func GetNewToken(token string, url string) (string, string) {
+	token = TreatToken(token)
+	url = TreatUrl(url)
+
 	tokenReqUrl := BuildBearerRequestURL(url, token)
 	if tokenReqUrl == "" {
 		return "", ""
