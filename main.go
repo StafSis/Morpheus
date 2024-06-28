@@ -35,6 +35,8 @@ func runApiOption(port string) {
 
 func handleAppArgs() {
 	var mode string
+	var token string
+	var url string
 
 	app := &clif.App{
 		Name:      "Morpheus",
@@ -50,6 +52,20 @@ func handleAppArgs() {
 				Aliases:     []string{"m"},
 				Destination: &mode,
 			},
+			&clif.StringFlag{
+				Name:        "token",
+				Value:       "",
+				Usage:       "",
+				Aliases:     []string{"t"},
+				Destination: &token,
+			},
+			&clif.StringFlag{
+				Name:        "url",
+				Value:       "",
+				Usage:       "",
+				Aliases:     []string{"u"},
+				Destination: &url,
+			},
 		},
 		Action: func(cCtx *clif.Context) error {
 			if mode == "cli" {
@@ -64,6 +80,9 @@ func handleAppArgs() {
 					}
 				}
 				runApiOption(port)
+			} else if token != "" && url != "" {
+				newToken, timeToDie := usecases.GetNewToken(token, url)
+				fmt.Println(newToken, ":", timeToDie)
 			} else {
 				handleDefaultLoop()
 			}
@@ -74,7 +93,6 @@ func handleAppArgs() {
 	if err := app.Run(os.Args); err != nil {
 		log.Fatal(err)
 	}
-
 }
 
 func handleDefaultLoop() {
