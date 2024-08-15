@@ -40,7 +40,7 @@ func removeWhiteSpaces(input string) string {
 func turnObjectIntoMap(jsObject string) (map[string]string, error) {
 	jsObject = removeWhiteSpaces(jsObject)
 
-	re := regexp.MustCompile(`(\w+):'([^']*)'`)
+	re := regexp.MustCompile(`['"]{0,1}(\w+)['"]{0,1}:['"]{0,1}([^'"]*)['"]{0,1}`)
 	matches := re.FindAllStringSubmatch(jsObject, -1)
 
 	result := make(map[string]string, len(matches))
