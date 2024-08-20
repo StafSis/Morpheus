@@ -2,7 +2,7 @@
 
 ```
 gopy build -output=out staf.com.br/morpheus
-gopy pkg -output=out -package-prefix="morph" staf.com.br/morpheus
+gopy pkg -output=out staf.com.br/morpheus
 ```
 
 # Como utilizar a versão já compilada?
