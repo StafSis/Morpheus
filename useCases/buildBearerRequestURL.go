@@ -31,16 +31,15 @@ func reqSystemPage(systemURL string) string {
 	return string(body)
 }
 
-// Remove todos os espaços vazios em uma string
-func removeWhiteSpaces(input string) string {
-	return strings.ReplaceAll(input, " ", "")
-}
-
 // Recebe um objeto javascript como string e o transforma em um map[string]string
 func turnObjectIntoMap(jsObject string) (map[string]string, error) {
-	jsObject = removeWhiteSpaces(jsObject)
+	replacer := strings.NewReplacer(
+		" ", "",
+		"\"", "'",
+	)
+	jsObject = replacer.Replace(jsObject)
 
-	re := regexp.MustCompile(`(\w+):'([^']*)'`)
+	re := regexp.MustCompile(`'?(\w*)'?:'([^']*)'`)
 	matches := re.FindAllStringSubmatch(jsObject, -1)
 
 	result := make(map[string]string, len(matches))
