@@ -10,6 +10,25 @@ import (
 	http "staf.com.br/morpheus/repositories/http"
 )
 
+func getAllScriptUrlsInPage(systemURL string, cloudHTML string) []string {
+	var pattern string = `<script\s*src\s*="([^"]*)"`
+	re := regexp.MustCompile(pattern)
+
+	matches := re.FindAllStringSubmatch(cloudHTML, -1)
+	if matches == nil {
+		return nil
+	}
+
+	var scripts []string
+	for _, match := range matches {
+		scriptURL := match[1]
+		if !strings.HasPrefix(scriptURL, "/") {
+			scriptURL = "/" + scriptURL
+		}
+		scripts = append(scripts, systemURL+scriptURL)
+	}
+	return scripts
+}
 func reqSystemPage(systemURL string) string {
 	if systemURL == "" {
 		return ""
@@ -54,14 +73,30 @@ func turnObjectIntoMap(jsObject string) (map[string]string, error) {
 // Procura, em uma string, o valor de um objeto javascript com o nome <varName>
 func getObjectFromScript(script string, varName string) (string, error) {
 	// regex below is supposed to match any "var <varName> = {}" and capture map content
-	var pattern string = fmt.Sprintf(`var %s\s*=\s*(\{[^}]*\});`, varName)
+	var pattern string = fmt.Sprintf(`(?:var\s+)?%s\s*[=:]\s*(\{[^}]*\})`, varName)
 	re := regexp.MustCompile(pattern)
 
 	matches := re.FindStringSubmatch(script)
 	if matches == nil {
 		return "", fmt.Errorf("no object found in script")
 	}
+	fmt.Println("Matches: ", matches)
 	return matches[1], nil
+}
+
+func getObjectFromSecundaryScripts(scripts []string, varName string) (string, error) {
+	for _, scriptURL := range scripts {
+		script := reqSystemPage(scriptURL)
+		if script == "" {
+			continue
+		}
+
+		authenticationObject, err := getObjectFromScript(script, varName)
+		if err == nil && authenticationObject != "" {
+			return authenticationObject, nil
+		}
+	}
+	return "", fmt.Errorf("no object found in scripts")
 }
 
 // Constrói a URL de requisição usada no get request para o novo Bearer Token
@@ -79,9 +114,16 @@ func BuildBearerRequestURL(systemURL string, previousToken string) string {
 	}
 
 	authenticationObject, err := getObjectFromScript(cloudHTML, "authentication")
-	if err != nil {
-		log.Printf("Objeto de autenticação não encontrado em HTML enviado pela Betha Cloud: %v", err)
-		return ""
+	if err != nil || authenticationObject == "" {
+		log.Printf("Objeto de autenticação não encontrado em HTML principal enviado pela Betha Cloud: %v\n", err)
+		log.Println("Tentando obter objeto de autenticação de scripts secundários")
+
+		authenticationObject, err = getObjectFromSecundaryScripts(getAllScriptUrlsInPage(systemURL, cloudHTML), "authentication")
+
+		if err != nil || authenticationObject == "" {
+			log.Printf("Objeto de autenticação não encontrado em scripts secundários: %v\n", err)
+			return ""
+		}
 	}
 
 	authenticationMap, err := turnObjectIntoMap(authenticationObject)
@@ -89,14 +131,14 @@ func BuildBearerRequestURL(systemURL string, previousToken string) string {
 		log.Printf("Erro ao converter string de objeto JS em map: %v", err)
 		return ""
 	}
-
+	fmt.Println("Authentication Map: ", authenticationMap)
 	var (
 		clientId    = authenticationMap["clientId"]
 		scopes      = authenticationMap["scopes"]
 		redirectURI = authenticationMap["redirectURI"]
 	)
 
-	if clientId == "" || scopes == "" {
+	if clientId == "" {
 		return ""
 	}
 
